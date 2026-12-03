@@ -2,7 +2,8 @@ package uipc_test
 
 import (
 	"fmt"
-	"uipc"
+
+	"github.com/adalspace/uipc-go"
 )
 
 func ExampleMarshalPacket() {

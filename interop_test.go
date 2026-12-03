@@ -27,6 +27,13 @@ func TestCInterop(t *testing.T) {
 	if runtime.GOOS != "linux" {
 		t.Skip("the reference C library uses Linux SO_PEERCRED")
 	}
+	for _, path := range []string{"uipc/include", "uipc/src/uipc.c", "uipc/src/upack.c"} {
+		if _, err := os.Stat(path); os.IsNotExist(err) {
+			t.Skipf("external C reference file absent: %s", path)
+		} else if err != nil {
+			t.Fatal(err)
+		}
+	}
 	cc, err := exec.LookPath("cc")
 	if err != nil {
 		t.Skip("optional C compatibility tests require cc")

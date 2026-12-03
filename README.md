@@ -1,13 +1,15 @@
 # UIPC for Go
 
-A pure Go implementation of the C/C++ library in [`uipc/`](uipc/).
+A pure Go implementation of the UIPC C/C++ wire protocol.
 It uses Unix-domain stream sockets and preserves the original message and
 packet wire formats. The library uses only the Go standard library and works
-with `CGO_ENABLED=0`. Requires Go 1.22 or newer and an OS with Unix sockets.
+with `CGO_ENABLED=0`. Requires Go 1.27.4 or newer and an OS with Unix sockets.
 Peer PID lookup uses Linux `SO_PEERCRED`; other systems return
 `ErrPeerPIDUnsupported` for that operation.
 
-The root module and import path are `uipc`. The C/C++ reference is unchanged.
+The root module and import path are `github.com/adalspace/uipc-go`
+(import it as `uipc`). The external C/C++ reference sources are optional and
+are not included in this checkout.
 The original starter program is preserved in `examples/raw/`.
 
 ## Run the examples
@@ -165,9 +167,12 @@ framing and requests, handler behavior, and cancellation. They include separate
 processes and Unix socket lifecycle/peer PID tests. An in-memory listener also
 exercises the server without socket syscalls.
 
-On Linux, when `cc` is available, `TestCInterop` compiles a standalone peer from
+On Linux, when `cc` and the external `uipc/include` and `uipc/src` reference
+sources are available, `TestCInterop` compiles a standalone peer from
 the reference C sources and checks packet compatibility in both directions,
 plus Go-client/C-server and C-client/Go-server exchanges. The compiler is only
 used for these optional tests; it is never a library dependency. Socket tests
 explicitly skip when the environment denies Unix socket operations. Use
 `go test -v ./...` to see any skipped tests.
+
+Optional named operations are available in the [`rpc` package](RPC.md).

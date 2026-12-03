@@ -2,5 +2,7 @@
 
 package uipc
 
-// PeerPID returns ErrPeerPIDUnsupported on non-Linux systems.
-func (c *Conn) PeerPID() (int, error) { return 0, ErrPeerPIDUnsupported }
+// PeerCredentials returns ErrPeerPIDUnsupported on non-Linux systems.
+func (c *Conn) PeerCredentials() (PeerCredentials, error) {
+	return PeerCredentials{}, ErrPeerPIDUnsupported
+}

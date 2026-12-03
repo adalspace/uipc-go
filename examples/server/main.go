@@ -10,7 +10,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"uipc"
+	"github.com/adalspace/uipc-go"
 )
 
 func main() {

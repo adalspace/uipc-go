@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"uipc"
+	"github.com/adalspace/uipc-go"
 )
 
 func main() {

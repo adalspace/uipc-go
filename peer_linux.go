@@ -2,17 +2,20 @@
 
 package uipc
 
-import "syscall"
+import (
+	"errors"
+	"syscall"
+)
 
-// PeerPID returns the peer's process ID using Linux SO_PEERCRED.
-func (c *Conn) PeerPID() (int, error) {
+// PeerCredentials returns Linux SO_PEERCRED credentials for the socket peer.
+func (c *Conn) PeerCredentials() (PeerCredentials, error) {
 	conn, ok := c.Conn.(syscall.Conn)
 	if !ok {
-		return 0, ErrPeerPIDUnsupported
+		return PeerCredentials{}, ErrPeerPIDUnsupported
 	}
 	raw, err := conn.SyscallConn()
 	if err != nil {
-		return 0, err
+		return PeerCredentials{}, err
 	}
 	var cred *syscall.Ucred
 	var socketErr error
@@ -20,10 +23,13 @@ func (c *Conn) PeerPID() (int, error) {
 		cred, socketErr = syscall.GetsockoptUcred(int(fd), syscall.SOL_SOCKET, syscall.SO_PEERCRED)
 	})
 	if err != nil {
-		return 0, err
+		return PeerCredentials{}, err
 	}
 	if socketErr != nil {
-		return 0, socketErr
+		return PeerCredentials{}, socketErr
 	}
-	return int(cred.Pid), nil
+	if cred == nil {
+		return PeerCredentials{}, errors.New("uipc: missing peer credentials")
+	}
+	return PeerCredentials{PID: int(cred.Pid), UID: cred.Uid, GID: cred.Gid}, nil
 }
